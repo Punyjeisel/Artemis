@@ -1,0 +1,30 @@
+# Local documentation: never publish Markdown files.
+*.[mM][dD]
+*.[mM][aA][rR][kK][dD][oO][wW][nN]
+
+# Local agent configuration and credentials.
+.opencode/
+.env
+.env.*
+secrets.json
+secrets/
+.secrets/
+appsettings*.json
+*.pem
+*.key
+*.pfx
+*.p12
+*.jks
+
+# .NET build, test and IDE artifacts.
+.artifacts/
+[Bb]in/
+[Oo]bj/
+.vs/
+.idea/
+*.user
+*.suo
+TestResults/
+coverage/
+*.coverage
+*.coveragexml

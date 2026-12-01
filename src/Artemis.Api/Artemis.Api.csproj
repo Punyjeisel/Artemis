@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+  <PropertyGroup>
+    <UserSecretsId>ArtemisBankingPro-Development</UserSecretsId>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../Artemis.Application/Artemis.Application.csproj" />
+    <ProjectReference Include="../Artemis.Infrastructure/Artemis.Infrastructure.csproj" />
+  </ItemGroup>
+</Project>
