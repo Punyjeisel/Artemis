@@ -1,12 +1,12 @@
-namespace Artemis.Application.Security;
+using Artemis.Application.Constants;
+using Artemis.Application.Enums;
+
+namespace Artemis.Application.Services.Authentication;
 
 public static class LoginEligibility
 {
     public static bool CanLogin(bool isActive, string? role, LoginChannel channel)
     {
-        // TODO (estudiante): rechazar usuarios inactivos y roles no permitidos
-        // para el canal indicado. Los canales desconocidos también se rechazan.
-        // Esta regla no sustituye la comprobación de contraseña ni [Authorize].
         var rolAd = Roles.Administrador;
         var rolCa = Roles.Cajero;
         var rolCl = Roles.Cliente;

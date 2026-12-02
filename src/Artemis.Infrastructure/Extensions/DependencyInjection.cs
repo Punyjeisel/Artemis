@@ -6,7 +6,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 
-namespace Artemis.Infrastructure;
+namespace Artemis.Infrastructure.Extensions;
 
 public static class DependencyInjection
 {

@@ -1,4 +1,4 @@
-namespace Artemis.Application.Security;
+namespace Artemis.Application.Constants;
 
 public static class Roles
 {

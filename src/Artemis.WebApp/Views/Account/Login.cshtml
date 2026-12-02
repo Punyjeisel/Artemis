@@ -1,0 +1,28 @@
+@model LoginViewModel
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Iniciar sesión — Artemis Banking Pro</title>
+</head>
+<body>
+    <main>
+        <h1>Artemis Banking Pro</h1>
+        <h2>Iniciar sesión</h2>
+        <div asp-validation-summary="All" role="alert"></div>
+        <form asp-controller="Account" asp-action="Login" method="post">
+            <p>
+                <label asp-for="UserName"></label>
+                <input asp-for="UserName" autocomplete="username" />
+            </p>
+            <p>
+                <label asp-for="Password"></label>
+                <input asp-for="Password" autocomplete="current-password" />
+            </p>
+            <button type="submit">Iniciar sesión</button>
+        </form>
+        <p>Restablecer contraseña: bloqueado hasta completar recuperación en la fase 1.</p>
+    </main>
+</body>
+</html>

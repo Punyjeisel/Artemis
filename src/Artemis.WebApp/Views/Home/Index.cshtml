@@ -8,8 +8,12 @@
 <body>
     <main>
         <h1>Artemis Banking Pro</h1>
-        <p>Fase 0: aplicación web en funcionamiento.</p>
-        <p>Acceso bancario bloqueado hasta completar identidad y permisos.</p>
+        <h2>Home de @ViewData["Role"]</h2>
+        <p>Usuario: @User.Identity?.Name</p>
+        <p>Los módulos bancarios se habilitarán en sus fases correspondientes.</p>
+        <form asp-controller="Account" asp-action="Logout" method="post">
+            <button type="submit">Cerrar sesión</button>
+        </form>
     </main>
 </body>
 </html>

@@ -1,4 +1,4 @@
-using Artemis.Infrastructure;
+using Artemis.Infrastructure.Extensions;
 
 namespace Artemis.Api;
 

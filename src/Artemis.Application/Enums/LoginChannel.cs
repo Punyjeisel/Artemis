@@ -1,4 +1,4 @@
-namespace Artemis.Application.Security;
+namespace Artemis.Application.Enums;
 
 public enum LoginChannel
 {

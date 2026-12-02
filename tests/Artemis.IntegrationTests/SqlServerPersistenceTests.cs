@@ -1,4 +1,4 @@
-using Artemis.Infrastructure;
+using Artemis.Infrastructure.Extensions;
 using Artemis.Infrastructure.Persistence;
 using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
