@@ -1,5 +1,6 @@
 using System.Globalization;
 using Artemis.Application.Constants;
+using Artemis.Application.DTOs.Authentication;
 using Artemis.Application.Enums;
 using Artemis.Application.Interface.Authentication;
 using Artemis.Application.Services.Authentication;
@@ -24,6 +25,8 @@ public static class ApiAuthenticationExtensions
         services.AddSingleton(jwt);
         services.TryAddSingleton(TimeProvider.System);
         services.AddScoped<IApiTokenService, JwtTokenService>();
+        services.AddScoped<IApiAuthenticationService, IdentityApiAuthenticationService>();
+        services.AddScoped<IApiTokenSessionValidator, IdentityApiTokenSessionValidator>();
         services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
             .AddJwtBearer(options =>
             {
@@ -46,20 +49,22 @@ public static class ApiAuthenticationExtensions
                 };
                 options.Events = new JwtBearerEvents
                 {
-                    OnTokenValidated = context =>
+                    OnTokenValidated = async context =>
                     {
                         var principal = context.Principal;
                         var userId = principal?.FindFirst(TokenClaimNames.Subject)?.Value;
                         var userName = principal?.FindFirst(TokenClaimNames.UserName)?.Value;
                         var role = principal?.FindFirst(TokenClaimNames.Role)?.Value;
+                        var version = principal?.FindFirst(TokenClaimNames.SessionVersion)?.Value;
                         var issuedClaim = principal?.FindFirst(TokenClaimNames.IssuedAt)?.Value;
                         if (string.IsNullOrWhiteSpace(userId) || string.IsNullOrWhiteSpace(userName)
+                            || string.IsNullOrWhiteSpace(role) || string.IsNullOrWhiteSpace(version)
                             || !LoginEligibility.CanLogin(true, role, LoginChannel.Api)
                             || !long.TryParse(issuedClaim, NumberStyles.Integer,
                                 CultureInfo.InvariantCulture, out var issuedSeconds))
                         {
                             context.Fail("Required token identity claims are missing or invalid.");
-                            return Task.CompletedTask;
+                            return;
                         }
 
                         try
@@ -71,13 +76,21 @@ public static class ApiAuthenticationExtensions
                             if (!TokenLifetime.IsValid(issuedAt, expiresAt, now))
                             {
                                 context.Fail("Token issuance or expiration is invalid.");
+                                return;
                             }
                         }
                         catch (ArgumentOutOfRangeException)
                         {
                             context.Fail("Token timestamps are outside the supported range.");
+                            return;
                         }
-                        return Task.CompletedTask;
+                        var validator = context.HttpContext.RequestServices
+                            .GetRequiredService<IApiTokenSessionValidator>();
+                        if (!await validator.IsCurrentAsync(
+                                new TokenSubjectDto(userId, userName, role), version))
+                        {
+                            context.Fail("Token session is no longer current.");
+                        }
                     }
                 };
             });

@@ -3,9 +3,12 @@ using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
 using System.Security.Cryptography;
 using Artemis.Application.Constants;
+using Artemis.Application.DTOs.Authentication;
+using Artemis.Application.Interface.Authentication;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.IdentityModel.Tokens;
 
 namespace Artemis.IntegrationTests;
@@ -28,8 +31,13 @@ public sealed class JwtApiFixture : IDisposable
                 builder.UseSetting("Jwt:Issuer", Issuer);
                 builder.UseSetting("Jwt:Audience", Audience);
                 builder.UseSetting("Jwt:SigningKey", Convert.ToBase64String(Key));
-                builder.ConfigureServices(services => services.AddControllers()
-                    .AddApplicationPart(typeof(JwtProbeController).Assembly));
+                builder.ConfigureServices(services =>
+                {
+                    services.AddControllers().AddApplicationPart(typeof(JwtProbeController).Assembly);
+                    // Middleware-only tests use a synthetic session, not application SQL data.
+                    services.RemoveAll<IApiTokenSessionValidator>();
+                    services.AddSingleton<IApiTokenSessionValidator, ProbeSessionValidator>();
+                });
             });
     }
 
@@ -55,6 +63,7 @@ public sealed class JwtApiFixture : IDisposable
         {
             new(TokenClaimNames.UserName, "test-user"),
             new(TokenClaimNames.Role, role),
+            new(TokenClaimNames.SessionVersion, "probe-version"),
             new(TokenClaimNames.IssuedAt,
                 (issuedAt ?? now.AddMinutes(-1)).ToUnixTimeSeconds()
                     .ToString(CultureInfo.InvariantCulture),
@@ -73,4 +82,10 @@ public sealed class JwtApiFixture : IDisposable
     }
 
     public void Dispose() => Factory.Dispose();
+
+    private sealed class ProbeSessionValidator : IApiTokenSessionValidator
+    {
+        public Task<bool> IsCurrentAsync(TokenSubjectDto subject, string version)
+            => Task.FromResult(subject.UserId == "test-user-id" && version == "probe-version");
+    }
 }

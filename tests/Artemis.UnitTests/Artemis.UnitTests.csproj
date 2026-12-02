@@ -13,5 +13,6 @@
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="../../src/Artemis.Application/Artemis.Application.csproj" />
+    <ProjectReference Include="../../src/Artemis.Api/Artemis.Api.csproj" />
   </ItemGroup>
 </Project>

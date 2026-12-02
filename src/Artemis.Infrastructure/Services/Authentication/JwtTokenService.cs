@@ -13,33 +13,35 @@ namespace Artemis.Infrastructure.Services.Authentication;
 
 public class JwtTokenService(JwtOptions options, TimeProvider clock) : IApiTokenService
 {
-    public ApiTokenDto CreateToken(TokenSubjectDto subject)
+    public ApiTokenDto CreateToken(TokenSubjectDto subject, string sessionVersion)
     {
         ArgumentNullException.ThrowIfNull(subject);
         ArgumentException.ThrowIfNullOrWhiteSpace(subject.UserId);
         ArgumentException.ThrowIfNullOrWhiteSpace(subject.UserName);
+        ArgumentException.ThrowIfNullOrWhiteSpace(sessionVersion);
         if (!LoginEligibility.CanLogin(true, subject.Role, LoginChannel.Api))
         {
             throw new ArgumentException("Role is not allowed to receive an API token.", nameof(subject));
         }
 
         var identity = TokenClaims.Create(subject);
-        // Fail closed while the student exercise is incomplete.
+        // Validate identity mapping before issuing a signed token.
         if (identity.Count != 3
             || identity.GetValueOrDefault(TokenClaimNames.Subject) != subject.UserId
             || identity.GetValueOrDefault(TokenClaimNames.UserName) != subject.UserName
             || identity.GetValueOrDefault(TokenClaimNames.Role) != subject.Role)
         {
-            throw new InvalidOperationException("Complete TokenClaims.Create before issuing API tokens.");
+            throw new InvalidOperationException("Token identity claims do not match their subject.");
         }
 
-        var issuedAt = clock.GetUtcNow();
+        var issuedAt = DateTimeOffset.FromUnixTimeSeconds(clock.GetUtcNow().ToUnixTimeSeconds());
         var expiresAt = issuedAt.AddMinutes(options.LifetimeMinutes);
         var claims = identity.Select(pair => new Claim(pair.Key, pair.Value)).ToList();
         claims.Add(new Claim(TokenClaimNames.IssuedAt,
             issuedAt.ToUnixTimeSeconds().ToString(CultureInfo.InvariantCulture),
             ClaimValueTypes.Integer64));
         claims.Add(new Claim(JwtRegisteredClaimNames.Jti, Guid.NewGuid().ToString("N")));
+        claims.Add(new Claim(TokenClaimNames.SessionVersion, sessionVersion));
 
         var token = new JwtSecurityToken(
             issuer: options.Issuer,
