@@ -7,10 +7,6 @@ public static class TokenLifetime
         DateTimeOffset expiresAt,
         DateTimeOffset now)
     {
-        // TODO (estudiante): validar el intervalo y decidir si "now" está dentro.
-        // La emisión se incluye; la expiración se excluye.
-        // Es un ejercicio temporal, no sustituye validar firma, emisor o audiencia JWT.
-
         if ((now >= issuedAt) && (now < expiresAt))
         return true;
         else

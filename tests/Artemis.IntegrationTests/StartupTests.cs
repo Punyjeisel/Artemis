@@ -9,11 +9,8 @@ public class StartupTests
     [Fact]
     public async Task Api_health_endpoint_returns_healthy()
     {
-        await using var factory = new WebApplicationFactory<Api.Program>()
-            .WithWebHostBuilder(builder => builder.UseSetting(
-                "ConnectionStrings:DefaultConnection",
-                "Server=unused;Database=StartupTests;Integrated Security=True;"));
-        using var client = factory.CreateClient();
+        using var fixture = new JwtApiFixture();
+        using var client = fixture.CreateClient();
 
         using var response = await client.GetAsync("/health");
 
