@@ -15,6 +15,34 @@ La aplicación abre en el inicio de sesión. Los videos muestran los flujos con 
 | [Cajero](./artemis-cajero.mp4) | Depósito y retiro en ventanilla, con confirmación de cada operación. |
 | [Comercio](./artemis-comercio.mp4) | Un pago de prueba reflejado en la tarjeta del cliente y acreditado en la cuenta del comercio. |
 
+<details>
+<summary>▶ Ver demo: Cliente</summary>
+
+https://github.com/user-attachments/assets/7573375d-dc85-46a1-a7d7-3917af8906a4
+
+</details>
+
+<details>
+<summary>▶ Ver demo: Administrador</summary>
+
+https://github.com/user-attachments/assets/7a3447f1-0f79-4700-aae2-1022594a1261
+
+</details>
+
+<details>
+<summary>▶ Ver demo: Cajero</summary>
+
+https://github.com/user-attachments/assets/c8f34c88-0cc3-43ec-bc3c-284a411d7b68
+
+</details>
+
+<details>
+<summary>▶ Ver demo: Comercio</summary>
+
+https://github.com/user-attachments/assets/3348a93e-dc3e-4b2d-9c19-99876ef10255
+
+</details>
+
 ## Decisiones técnicas
 
 - **Arquitectura Onion:** MVC y API comparten la capa de aplicación; CQRS con MediatR y validaciones con FluentValidation.
